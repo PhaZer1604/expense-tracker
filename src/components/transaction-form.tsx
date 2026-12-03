@@ -200,7 +200,7 @@ export function TransactionForm({ existing }: Props) {
       ) : (
         <>
           <SectionTitle>Category</SectionTitle>
-          <ChipRow>
+          <ChipRow wrap={false}>
             {roots.map((r) => (
               <Chip key={r.id} label={r.name} icon={r.icon} color={r.color} selected={selectedRoot?.id === r.id} onPress={() => setCategoryId(r.id)} />
             ))}
@@ -208,10 +208,9 @@ export function TransactionForm({ existing }: Props) {
           {selectedRoot?.children.length ? (
             <>
               <SectionTitle>Subcategory</SectionTitle>
-              <ChipRow>
-                <Chip label={`Any ${selectedRoot.name}`} selected={categoryId === selectedRoot.id} onPress={() => setCategoryId(selectedRoot.id)} />
+              <ChipRow wrap={false}>
                 {selectedRoot.children.map((c) => (
-                  <Chip key={c.id} label={c.name} icon={c.icon} color={c.color} selected={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+                  <Chip key={c.id} label={c.name} icon={c.icon} color={c.color} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? selectedRoot.id : c.id)} />
                 ))}
               </ChipRow>
             </>
@@ -220,7 +219,7 @@ export function TransactionForm({ existing }: Props) {
       )}
 
       <SectionTitle>Labels</SectionTitle>
-      <ChipRow>
+      <ChipRow wrap={false}>
         {(labels.data ?? []).map((l) => (
           <Chip key={l.id} label={l.name} color={l.color} selected={labelIds.includes(l.id)} onPress={() => toggleLabel(l.id)} />
         ))}
@@ -237,7 +236,14 @@ export function TransactionForm({ existing }: Props) {
         </View>
       ) : null}
 
-      <DateField label="Date" value={occurredAt} onChange={setOccurredAt} />
+      <View className="flex-row gap-2">
+        <View className="flex-1">
+          <DateField label="Date" value={occurredAt} onChange={setOccurredAt} />
+        </View>
+        <View className="flex-1">
+          <DateField label="Time" mode="time" value={occurredAt} onChange={setOccurredAt} />
+        </View>
+      </View>
       <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="What was it for?" maxLength={200} />
 
       {dialog}

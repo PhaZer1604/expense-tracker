@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Divider } from '@/components/controls';
-import { AccountRow, AddFab, EmptyState, TransactionRow } from '@/components/finance';
+import { AccountRow, EmptyState, TransactionRow } from '@/components/finance';
 import { GlassSurface } from '@/components/glass';
 import { Screen, SectionTitle, useTabBarSpace } from '@/components/screen';
 import { Heading } from '@/components/ui/heading';
@@ -38,7 +38,7 @@ export default function Home() {
   const owed = list.filter((a) => a.type === 'credit').reduce((s, a) => s + a.balance, 0);
 
   return (
-    <Screen bottomInset={tabSpace + 40} overlay={<AddFab />}>
+    <Screen bottomInset={tabSpace}>
       <View>
         <Heading size="2xl" className="text-foreground">
           Overview
@@ -104,7 +104,7 @@ export default function Home() {
             </View>
           ))
         ) : (
-          <EmptyState title="No transactions yet" body="Tap + to record your first expense, income or transfer." />
+          <EmptyState title="No transactions yet" body="Record your first expense, income or transfer from Activity." />
         )}
       </GlassSurface>
     </Screen>

@@ -1,53 +1,67 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Calendar } from 'lucide-react-native';
+import { Calendar, Clock } from 'lucide-react-native';
 import { Platform, Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { dateLabel } from '@/lib/dates';
+import { dateLabel, timeLabel } from '@/lib/dates';
 import { useApp } from '@/providers/app-provider';
 
-/** Keeps the original time-of-day when only the date changes. */
-function withDate(original: number, picked: Date) {
+/** Changes only the picked part (date or time-of-day), keeping the other. */
+function merge(original: number, picked: Date, mode: 'date' | 'time') {
   const d = new Date(original);
-  d.setFullYear(picked.getFullYear(), picked.getMonth(), picked.getDate());
+  if (mode === 'date') d.setFullYear(picked.getFullYear(), picked.getMonth(), picked.getDate());
+  else d.setHours(picked.getHours(), picked.getMinutes(), 0, 0);
   return d.getTime();
 }
 
-export function DateField({ label, value, onChange }: { label: string; value: number; onChange: (ms: number) => void }) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  mode = 'date',
+}: {
+  label: string;
+  value: number;
+  onChange: (ms: number) => void;
+  mode?: 'date' | 'time';
+}) {
   const { palette, resolvedMode } = useApp();
+  const Icon = mode === 'date' ? Calendar : Clock;
+  const shown = mode === 'date' ? dateLabel(value) : timeLabel(value);
+  const maximumDate = mode === 'date' ? new Date() : undefined;
 
   return (
     <View className="gap-1.5">
       <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{label}</Text>
       {Platform.OS === 'ios' ? (
         <View className="flex-row items-center justify-between rounded-2xl border border-foreground/10 bg-foreground/5 px-4 py-2">
-          <Calendar size={18} color={palette.muted} />
+          <Icon size={18} color={palette.muted} />
           <DateTimePicker
             value={new Date(value)}
-            mode="date"
+            mode={mode}
             display="compact"
-            maximumDate={new Date()}
+            maximumDate={maximumDate}
             themeVariant={resolvedMode}
             accentColor={palette.primary}
-            onValueChange={(_, d) => onChange(withDate(value, d))}
+            onValueChange={(_, d) => onChange(merge(value, d, mode))}
           />
         </View>
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${label}: ${dateLabel(value)}`}
+          accessibilityLabel={`${label}: ${shown}`}
           onPress={() =>
             DateTimePickerAndroid.open({
               value: new Date(value),
-              mode: 'date',
-              maximumDate: new Date(),
-              onValueChange: (_, d) => onChange(withDate(value, d)),
+              mode,
+              maximumDate,
+              onValueChange: (_, d) => onChange(merge(value, d, mode)),
             })
           }
           className="flex-row items-center gap-3 rounded-2xl border border-foreground/10 bg-foreground/5 px-4 py-3.5"
         >
-          <Calendar size={18} color={palette.muted} />
-          <Text className="text-foreground text-base">{dateLabel(value)}</Text>
+          <Icon size={18} color={palette.muted} />
+          <Text className="text-foreground text-base">{shown}</Text>
         </Pressable>
       )}
     </View>
