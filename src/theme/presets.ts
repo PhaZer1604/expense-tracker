@@ -111,9 +111,8 @@ export function themePalette(mode: ResolvedMode, accentId: AccentId) {
     success: rgb(n['--success']),
     /** Dims the screen behind a bottom panel. */
     scrim: mode === 'dark' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(15, 15, 25, 0.45)',
-    /** Translucent fill for glass surfaces / solid fallback. */
+    /** Translucent fill for glass surfaces. */
     glassFill: mode === 'dark' ? 'rgba(30, 30, 46, 0.55)' : 'rgba(255, 255, 255, 0.6)',
-    solidFill: mode === 'dark' ? 'rgba(28, 28, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)',
   };
 }
 

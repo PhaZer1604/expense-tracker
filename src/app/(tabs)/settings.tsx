@@ -1,8 +1,3 @@
-import { router, type Href } from 'expo-router';
-import { ChevronRight, Download, FolderTree, Palette, ShieldCheck, Tags, Trash, Wallet, type LucideIcon } from 'lucide-react-native';
-import { useState } from 'react';
-import { View } from 'react-native';
-
 import { Divider, ListRow } from '@/components/controls';
 import { errorMessage, useConfirm, useNotify } from '@/components/feedback';
 import { GlassSurface } from '@/components/glass';
@@ -13,7 +8,10 @@ import { countTransactions } from '@/db/repos/transactions';
 import { useQuery } from '@/hooks/use-query';
 import { exportTransactionsCsv } from '@/lib/export';
 import { useApp } from '@/providers/app-provider';
-import { ACCENTS } from '@/theme/presets';
+import { router, type Href } from 'expo-router';
+import { ChevronRight, Download, FolderTree, Palette, ShieldCheck, Tags, Trash, Wallet, type LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 function RowIcon({ Icon, color }: { Icon: LucideIcon; color: string }) {
   return (
@@ -24,7 +22,7 @@ function RowIcon({ Icon, color }: { Icon: LucideIcon; color: string }) {
 }
 
 export default function Settings() {
-  const { palette, theme, currency } = useApp();
+  const { palette, currency } = useApp();
   const tabSpace = useTabBarSpace();
   const notify = useNotify();
   const { confirm, dialog } = useConfirm();
@@ -34,9 +32,6 @@ export default function Settings() {
 
   const chevron = <ChevronRight size={18} color={palette.muted} />;
   const go = (href: Href) => () => router.push(href);
-
-  const modeLabel = theme.mode === 'dark' ? 'Dark' : theme.mode === 'light' ? 'Light' : 'System';
-  const accentLabel = ACCENTS.find((a) => a.id === theme.accent)?.name ?? 'Violet';
 
   const doExport = async () => {
     setExporting(true);
@@ -75,28 +70,23 @@ export default function Settings() {
 
   return (
     <Screen bottomInset={tabSpace} header={<ScreenHeader title="Settings" />}>
-      <SectionTitle>Appearance</SectionTitle>
+      <SectionTitle>General</SectionTitle>
       <GlassSurface>
         <ListRow
-          title="Theme"
-          subtitle={`${modeLabel} · ${accentLabel} · Glass ${theme.glass ? 'on' : 'off'}`}
+          title="Appearance"
           left={<RowIcon Icon={Palette} color={palette.primaryText} />}
           right={chevron}
           onPress={go('/settings/appearance')}
         />
-      </GlassSurface>
-
-      <SectionTitle>Manage</SectionTitle>
-      <GlassSurface>
-        <ListRow title="Accounts" subtitle="Cash, bank accounts and credit cards" left={<RowIcon Icon={Wallet} color={palette.primaryText} />} right={chevron} onPress={go('/accounts')} />
+      <Divider />
+        <ListRow title="Accounts" left={<RowIcon Icon={Wallet} color={palette.primaryText} />} right={chevron} onPress={go('/accounts')} />
         <Divider />
-        <ListRow title="Categories" subtitle="Categories and subcategories" left={<RowIcon Icon={FolderTree} color={palette.primaryText} />} right={chevron} onPress={go('/categories')} />
+        <ListRow title="Categories" left={<RowIcon Icon={FolderTree} color={palette.primaryText} />} right={chevron} onPress={go('/categories')} />
         <Divider />
-        <ListRow title="Labels" subtitle="Tags for transactions" left={<RowIcon Icon={Tags} color={palette.primaryText} />} right={chevron} onPress={go('/labels')} />
+        <ListRow title="Labels" left={<RowIcon Icon={Tags} color={palette.primaryText} />} right={chevron} onPress={go('/labels')} />
         <Divider />
         <ListRow
-          title="Currency"
-          subtitle={canChangeCurrency ? 'Tap to change' : 'Locked after the first transaction'}
+          title="Default Currency"
           right={<Text className="text-muted-foreground font-semibold">{currency}</Text>}
           onPress={openCurrency}
           left={<RowIcon Icon={Wallet} color={palette.muted} />}
@@ -105,19 +95,18 @@ export default function Settings() {
 
       <SectionTitle>Privacy & data</SectionTitle>
       <GlassSurface>
-        <ListRow title="Privacy" subtitle="How EXP handles your data" left={<RowIcon Icon={ShieldCheck} color={palette.success} />} right={chevron} onPress={go('/settings/privacy')} />
+        <ListRow title="Privacy" left={<RowIcon Icon={ShieldCheck} color={palette.success} />} right={chevron} onPress={go('/settings/privacy')} />
         <Divider />
         <ListRow
           title={exporting ? 'Exporting…' : 'Export data (CSV)'}
-          subtitle="All transactions, to a file you can share"
           left={<RowIcon Icon={Download} color={palette.primaryText} />}
           onPress={exporting ? undefined : doExport}
         />
         <Divider />
-        <ListRow title="Erase all data" subtitle="Delete everything stored on this device" left={<RowIcon Icon={Trash} color={palette.destructive} />} onPress={erase} />
+        <ListRow title="Erase all data" left={<RowIcon Icon={Trash} color={palette.destructive} />} onPress={erase} />
       </GlassSurface>
 
-      <Text className="text-muted-foreground text-xs text-center mt-2">EXP · Offline edition · Your data stays on this device</Text>
+      <Text className="text-muted-foreground text-xs text-center mt-2">EXP · Your data stays on this device</Text>
       {dialog}
     </Screen>
   );

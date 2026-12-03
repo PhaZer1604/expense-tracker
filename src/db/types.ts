@@ -84,7 +84,6 @@ export type AccentId = 'blue' | 'violet' | 'ocean' | 'emerald' | 'sunset' | 'ros
 export interface ThemeSettings {
   mode: ThemeMode;
   accent: AccentId;
-  glass: boolean;
 }
 
-export const DEFAULT_THEME: ThemeSettings = { mode: 'dark', accent: 'blue', glass: true };
+export const DEFAULT_THEME: ThemeSettings = { mode: 'dark', accent: 'blue' };

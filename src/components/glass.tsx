@@ -22,12 +22,12 @@ interface GlassSurfaceProps {
 }
 
 export function GlassSurface({ children, style, className, radius = 22, blur }: GlassSurfaceProps) {
-  const { theme, palette, resolvedMode } = useApp();
+  const { palette, resolvedMode } = useApp();
   const shape: ViewStyle = { borderRadius: radius, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: palette.border };
   const content = <View className={className}>{children}</View>;
 
-  if (!theme.glass || !blur) {
-    return <View style={[shape, { backgroundColor: theme.glass ? palette.glassFill : palette.solidFill }, style]}>{content}</View>;
+  if (!blur) {
+    return <View style={[shape, { backgroundColor: palette.glassFill }, style]}>{content}</View>;
   }
 
   if (liquidGlass) {

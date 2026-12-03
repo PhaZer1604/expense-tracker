@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native';
 import { Segmented } from '@/components/controls';
 import { GlassSurface } from '@/components/glass';
 import { Screen, ScreenHeader, SectionTitle } from '@/components/screen';
-import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import type { ThemeMode } from '@/db/types';
 import { useApp } from '@/providers/app-provider';
@@ -50,15 +49,6 @@ export default function Appearance() {
             </Pressable>
           );
         })}
-      </GlassSurface>
-
-      <SectionTitle>Effects</SectionTitle>
-      <GlassSurface className="flex-row items-center gap-3 p-4">
-        <View className="flex-1">
-          <Text className="text-foreground text-base">Frosted glass</Text>
-          <Text className="text-muted-foreground text-xs">Blurs what scrolls behind the tab bar. Turn off for solid surfaces and better battery life on older devices.</Text>
-        </View>
-        <Switch value={theme.glass} onValueChange={(glass) => setTheme({ glass })} trackColor={{ false: palette.muted, true: palette.primary }} thumbColor="#fff" accessibilityLabel="Frosted glass" />
       </GlassSurface>
 
       <Text className="text-muted-foreground text-xs text-center">Theme preferences will sync to your account once online features arrive.</Text>
