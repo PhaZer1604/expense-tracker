@@ -162,20 +162,23 @@ export function BottomPanel({ ref, title, right, footer, onRequestClose, childre
             onResponderTerminate={() => drag.set(withTiming(0, { duration: 180 }))}
           >
             <View className="mt-2.5 h-1 w-10 self-center rounded-full bg-foreground/30" />
-            <View className="flex-row items-center gap-3 px-5 pb-3 pt-2.5">
-              <Heading size="lg" className="text-foreground flex-1">
+            <View className="flex-row items-center px-5 pb-3 pt-2.5">
+              <View className="w-10 items-start">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  hitSlop={10}
+                  onPress={requestClose}
+                  className="h-10 w-10 items-center justify-center rounded-full bg-foreground/10"
+                >
+                  <X size={20} color={palette.foreground} />
+                </Pressable>
+              </View>
+              <Heading size="lg" className="text-foreground flex-1 text-center">
                 {title}
               </Heading>
-              {right}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close"
-                hitSlop={10}
-                onPress={requestClose}
-                className="h-10 w-10 items-center justify-center rounded-full bg-foreground/10"
-              >
-                <X size={20} color={palette.foreground} />
-              </Pressable>
+              {/* Same width as the close slot so the title stays centred. */}
+              <View className="w-10 items-end">{right}</View>
             </View>
           </View>
 
