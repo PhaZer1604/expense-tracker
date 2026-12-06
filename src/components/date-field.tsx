@@ -15,15 +15,15 @@ function merge(original: number, picked: Date, mode: 'date' | 'time') {
 }
 
 export function DateField({
-  label,
   value,
   onChange,
   mode = 'date',
+  label,
 }: {
-  label: string;
   value: number;
   onChange: (ms: number) => void;
   mode?: 'date' | 'time';
+  label?: string;
 }) {
   const { palette, resolvedMode } = useApp();
   const Icon = mode === 'date' ? Calendar : Clock;
@@ -32,7 +32,7 @@ export function DateField({
 
   return (
     <View className="gap-1.5">
-      <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{label}</Text>
+      {label ? <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-wider">{label}</Text> : null}
       {Platform.OS === 'ios' ? (
         <View className="flex-row items-center justify-between rounded-2xl border border-foreground/10 bg-foreground/5 px-4 py-2">
           <Icon size={18} color={palette.muted} />

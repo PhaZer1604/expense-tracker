@@ -1,6 +1,6 @@
-import { Trash } from 'lucide-react-native';
+import { Delete, Trash } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, View } from 'react-native';
 
 import { BottomPanel, type BottomPanelHandle } from '@/components/bottom-panel';
 import { AddChip, Chip, ChipRow, Field, Segmented } from '@/components/controls';
@@ -15,7 +15,7 @@ import { createLabel, listLabels } from '@/db/repos/labels';
 import { createTransaction, deleteTransaction, updateTransaction } from '@/db/repos/transactions';
 import type { AccountWithBalance, TransactionType, TransactionView } from '@/db/types';
 import { useQuery } from '@/hooks/use-query';
-import { currencySymbol, minorToInput, parseMoney } from '@/lib/money';
+import { applyAmountKey, currencyDigits, currencySymbol, evaluateAmount, formatMoney, minorToInput } from '@/lib/money';
 import { useApp } from '@/providers/app-provider';
 
 interface Props {
@@ -40,6 +40,16 @@ export function TransactionForm({ existing }: Props) {
   const [newLabel, setNewLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [padOpen, setPadOpen] = useState(!existing);
+
+  const isSum = /[+−×÷]./.test(amount);
+  const total = isSum ? evaluateAmount(amount, currency) : null;
+  const result = total == null ? '—' : formatMoney(total, currency);
+
+  const openPad = () => {
+    Keyboard.dismiss();
+    setPadOpen(true);
+  };
 
   const accounts = useQuery('form-accounts', () => listAccounts({ includeArchived: true }));
   const kind = type === 'income' ? 'income' : 'expense';
@@ -96,7 +106,7 @@ export function TransactionForm({ existing }: Props) {
   };
 
   const save = async () => {
-    const minor = parseMoney(amount, currency);
+    const minor = evaluateAmount(amount, currency);
     if (minor == null || minor <= 0) {
       setError('Enter an amount greater than zero.');
       return;
@@ -150,6 +160,7 @@ export function TransactionForm({ existing }: Props) {
       }
       footer={
         <View className="gap-2">
+          {padOpen ? <Keypad onKey={(k) => setAmount((a) => (k === 'clear' ? '' : applyAmountKey(a, k, currency)))} decimals={currencyDigits(currency) > 0} /> : null}
           {error ? (
             <Text accessibilityLiveRegion="polite" className="text-destructive text-sm text-center">
               {error}
@@ -171,35 +182,45 @@ export function TransactionForm({ existing }: Props) {
         ]}
       />
 
-      <View className="flex-row items-center justify-center">
-        <Text className="text-muted-foreground text-3xl mr-1">{currencySymbol(currency)}</Text>
-        <TextInput
-          value={amount}
-          onChangeText={setAmount}
-          placeholder="0"
-          placeholderTextColor={palette.muted}
-          selectionColor={palette.primary}
-          keyboardType="decimal-pad"
-          autoFocus={!existing}
-          accessibilityLabel="Amount"
-          style={{ color: palette.foreground, fontSize: 44, fontWeight: '700', minWidth: 80, textAlign: 'center', padding: 0 }}
-        />
+      <View className="flex-row gap-2">
+        <View className="flex-1">
+          <DateField value={occurredAt} onChange={setOccurredAt} />
+        </View>
+        <View className="flex-1">
+          <DateField mode="time" value={occurredAt} onChange={setOccurredAt} />
+        </View>
       </View>
+
+      {/* Not a TextInput, so the system keyboard never opens; the keypad in the footer edits it. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Amount ${amount || '0'}${isSum ? `, equals ${result}` : ''}`}
+        accessibilityHint={padOpen ? 'Hides the keypad' : 'Shows the keypad'}
+        onPress={() => (padOpen ? setPadOpen(false) : openPad())}
+        className="flex-row items-center justify-center"
+      >
+        <Text className="text-muted-foreground text-3xl mr-1">{currencySymbol(currency)}</Text>
+        <Text
+          style={{ color: amount ? palette.foreground : palette.muted, fontSize: 44, lineHeight: 52, fontWeight: '700', minWidth: 80, textAlign: 'center' }}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {amount || '0'}
+        </Text>
+      </Pressable>
+      {isSum ? <Text className="text-muted-foreground text-center text-base -mt-3">= {result}</Text> : null}
 
       <SectionTitle>{type === 'transfer' ? 'From account' : type === 'income' ? 'Into account' : 'Paid from'}</SectionTitle>
       <AccountPicker accounts={usable} value={fromAccount} onChange={setAccountId} />
 
-      {type === 'transfer' ? (
+      {type === 'transfer' && (
         <>
           <SectionTitle>To account</SectionTitle>
           <AccountPicker accounts={usable.filter((a) => a.id !== fromAccount)} value={toAccountId} onChange={setToAccountId} />
-          <Text className="text-muted-foreground text-xs">
-            Tip: paying a credit card bill is a transfer from your bank to the card. Transfers don&apos;t count as spending.
-          </Text>
         </>
-      ) : (
+      )} 
+      {type !== 'transfer' && (
         <>
-          <SectionTitle>Category</SectionTitle>
           <ChipRow wrap={false}>
             {roots.map((r) => (
               <Chip key={r.id} label={r.name} icon={r.icon} color={r.color} selected={selectedRoot?.id === r.id} onPress={() => setCategoryId(r.id)} />
@@ -207,7 +228,6 @@ export function TransactionForm({ existing }: Props) {
           </ChipRow>
           {selectedRoot?.children.length ? (
             <>
-              <SectionTitle>Subcategory</SectionTitle>
               <ChipRow wrap={false}>
                 {selectedRoot.children.map((c) => (
                   <Chip key={c.id} label={c.name} icon={c.icon} color={c.color} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? selectedRoot.id : c.id)} />
@@ -228,7 +248,7 @@ export function TransactionForm({ existing }: Props) {
       {newLabel !== null ? (
         <View className="flex-row items-end gap-2">
           <View className="flex-1">
-            <Field label="New label" value={newLabel} onChangeText={setNewLabel} placeholder="e.g. Groceries run" autoFocus onSubmitEditing={addLabel} returnKeyType="done" />
+            <Field label="New label" value={newLabel} onChangeText={setNewLabel} placeholder="e.g. Groceries run" autoFocus onFocus={() => setPadOpen(false)} onSubmitEditing={addLabel} returnKeyType="done" />
           </View>
           <Button className="rounded-2xl h-12" onPress={addLabel}>
             <ButtonText>Add</ButtonText>
@@ -236,15 +256,7 @@ export function TransactionForm({ existing }: Props) {
         </View>
       ) : null}
 
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <DateField label="Date" value={occurredAt} onChange={setOccurredAt} />
-        </View>
-        <View className="flex-1">
-          <DateField label="Time" mode="time" value={occurredAt} onChange={setOccurredAt} />
-        </View>
-      </View>
-      <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="What was it for?" maxLength={200} />
+      <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="What was it for?" maxLength={200} onFocus={() => setPadOpen(false)} />
 
       {dialog}
     </BottomPanel>
@@ -278,5 +290,38 @@ function AccountPicker({ accounts, value, onChange }: { accounts: AccountWithBal
         </View>
       ))}
     </ScrollView>
+  );
+}
+
+// Calculator layout: digits on the left, operators down the right side.
+const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '.', '0', 'back', '+'];
+const KEY_LABELS: Record<string, string> = { back: 'Backspace', '.': 'Decimal point', '÷': 'Divide', '×': 'Multiply', '−': 'Minus', '+': 'Plus' };
+
+/** In-panel calculator pad for the amount. Long-press backspace clears. */
+function Keypad({ onKey, decimals }: { onKey: (key: string) => void; decimals: boolean }) {
+  const { palette } = useApp();
+  return (
+    <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
+      {KEYS.map((k) => {
+        const hidden = k === '.' && !decimals;
+        const op = '÷×−+'.includes(k);
+        return (
+          <View key={k} className="w-1/4 p-1">
+            <Pressable
+              disabled={hidden}
+              accessibilityRole="button"
+              accessibilityLabel={KEY_LABELS[k] ?? k}
+              accessibilityHint={k === 'back' ? 'Long press to clear' : undefined}
+              // Fire on touch-down, not release, so typing feels instant like a real keypad.
+              onPressIn={() => onKey(k)}
+              onLongPress={k === 'back' ? () => onKey('clear') : undefined}
+              className={`h-12 items-center justify-center rounded-2xl active:bg-foreground/15 ${hidden ? 'opacity-0' : op ? 'bg-primary/15' : 'bg-foreground/5'}`}
+            >
+              {k === 'back' ? <Delete size={22} color={palette.foreground} /> : <Text className={`text-2xl font-semibold ${op ? 'text-primary' : 'text-foreground'}`}>{k}</Text>}
+            </Pressable>
+          </View>
+        );
+      })}
+    </View>
   );
 }
