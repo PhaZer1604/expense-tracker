@@ -30,10 +30,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` in progress
 
 ### 4. Theme
 - [x] Accent presets and `AppProvider` (dark by default, saved to `settings.theme`, CSS variables set through `VariableContextProvider`)
-- [x] `GlassSurface` and `Backdrop`:
-  - `Backdrop` is one plain color.
-  - Only the tab bar frosts what is behind it: iOS uses Liquid Glass where available, otherwise `BlurView`.
-  - When the glass setting is off, surfaces use a solid fallback.
+- [x] `Card` and `Backdrop` (`src/components/surface.tsx`): `Backdrop` is the base's background color, `Card` the base's solid card color. No glass or blur anywhere.
 
 ### 5. Navigation and onboarding
 - [x] Root layout with web and onboarding guards (`Stack.Protected`), plus `+not-found` redirect
@@ -41,7 +38,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` in progress
 - [x] Onboarding: welcome, currency, balances (Cash, default Bank, optional credit cards)
 
 ### 6. Transactions
-- [x] Home tab: net worth, accounts by type, this month's income and spending, recent activity, FAB
+- [x] Home tab: net worth, accounts carousel, this month's income and spending, recent activity, FAB
 - [x] Transaction form: add, edit, delete, transfer, category and subcategory, labels (including creating one inline), date, note. Opens in a 75% bottom panel.
 - [x] Activity tab: grouped by day, filtered by month, type, account and label
 
@@ -55,7 +52,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` in progress
 - [x] Donut chart (validated palette, fixed slice order, folds into "More" past 7 slices), ranked legend with bars, drill-down into subcategories
 
 ### 9. Settings
-- [x] Appearance: mode, accent, glass
+- [x] Appearance: accent color, background base, font
 - [x] Currency (locked after the first transaction), CSV export, erase all data, privacy notice
 
 ### 10. Quality
@@ -65,7 +62,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` in progress
 - [x] Production export succeeds for Android, iOS and web
 - [x] Fixed the Expo Go startup crash "Cannot read property 'get' of undefined". NativeWind's shim was being used by libraries in node_modules; now only `src/` uses it.
 - [x] Fixed the web error "Encountered a script tag". Removed the inline `<script>` from the gluestack web provider.
-- [ ] **Manual test pass on a device.** Run it in Expo Go on Android and iOS and walk the Verification checklist in the plan. Check especially the transaction panel with the keyboard open, the glass look and the color-opacity classes on native.
+- [ ] **Manual test pass on a device.** Run it in Expo Go on Android and iOS and walk the Verification checklist in the plan. Check especially the transaction panel with the keyboard open, the solid card surfaces and the color-opacity classes on native.
 
 ## Follow-ups (phase 1.x)
 - [ ] Encrypt the database at rest with SQLCipher:

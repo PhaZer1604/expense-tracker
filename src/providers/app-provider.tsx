@@ -1,15 +1,32 @@
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { VariableContextProvider } from 'nativewind';
-import { createContext, use, useCallback, useEffect, useMemo, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { VariableContextProvider } from "nativewind";
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  type ReactNode,
+} from "react";
 
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
-import { isDatabaseSupported } from '@/db/client';
-import { getAppSettings, saveTheme, type AppSettings } from '@/db/repos/settings';
-import { DEFAULT_THEME, type ThemeSettings } from '@/db/types';
-import { useQuery } from '@/hooks/use-query';
-import { themePalette, themeVariables, type ResolvedMode, type ThemePalette } from '@/theme/presets';
+import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { isDatabaseSupported } from "@/db/client";
+import {
+  getAppSettings,
+  saveTheme,
+  type AppSettings,
+} from "@/db/repos/settings";
+import { DEFAULT_THEME, type ThemeSettings } from "@/db/types";
+import { useQuery } from "@/hooks/use-query";
+import {
+  FONT_FAMILIES,
+  themePalette,
+  themeVariables,
+  type ResolvedMode,
+  type ThemePalette,
+} from "@/theme/presets";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -25,7 +42,11 @@ interface AppContextValue {
   setTheme: (patch: Partial<ThemeSettings>) => Promise<void>;
 }
 
-const WEB_SETTINGS: AppSettings = { currency: null, onboardingComplete: false, theme: DEFAULT_THEME };
+const WEB_SETTINGS: AppSettings = {
+  currency: null,
+  onboardingComplete: false,
+  theme: DEFAULT_THEME,
+};
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -34,20 +55,20 @@ async function loadSettings(): Promise<AppSettings> {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const { data, error } = useQuery('app-settings', loadSettings);
-  const systemScheme = useColorScheme();
+  const { data, error } = useQuery("app-settings", loadSettings);
 
   const settings = data ?? WEB_SETTINGS;
   const theme = settings.theme;
-  const ready = data !== undefined || error !== null;
+  // A font that fails to load falls back to the system font, so it never blocks startup.
+  const [fontsLoaded, fontError] = useFonts(FONT_FAMILIES);
+  const ready =
+    (data !== undefined || error !== null) &&
+    (fontsLoaded || fontError !== null);
 
-  // When mode is 'system', the provider releases the Appearance override, so
-  // useColorScheme() reflects the OS. Otherwise it is forced to the mode.
-  const resolvedMode: ResolvedMode =
-    theme.mode === 'system' ? (systemScheme === 'light' ? 'light' : 'dark') : theme.mode;
-
-  const palette = useMemo(() => themePalette(resolvedMode, theme.accent), [resolvedMode, theme.accent]);
-  const variables = useMemo(() => themeVariables(resolvedMode, theme.accent), [resolvedMode, theme.accent]);
+  const palette = useMemo(() => themePalette(theme), [theme]);
+  const variables = useMemo(() => themeVariables(theme), [theme]);
+  // The background base decides dark or light.
+  const resolvedMode: ResolvedMode = palette.mode;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -65,7 +86,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ready,
       error,
       settings,
-      currency: settings.currency ?? 'INR',
+      currency: settings.currency ?? "INR",
       theme,
       resolvedMode,
       palette,
@@ -78,8 +99,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <AppContext value={value}>
       {/* Outside GluestackUIProvider, so the dialogs and toasts it renders get the theme too. */}
       <VariableContextProvider value={variables}>
-        <GluestackUIProvider mode={theme.mode} style={{ backgroundColor: palette.background }}>
-          <StatusBar style={resolvedMode === 'dark' ? 'light' : 'dark'} />
+        <GluestackUIProvider
+          mode={resolvedMode}
+          style={{ backgroundColor: palette.background }}
+        >
+          <StatusBar style={resolvedMode === "dark" ? "light" : "dark"} />
           {children}
         </GluestackUIProvider>
       </VariableContextProvider>
@@ -89,6 +113,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 export function useApp(): AppContextValue {
   const ctx = use(AppContext);
-  if (!ctx) throw new Error('useApp must be used inside <AppProvider>');
+  if (!ctx) throw new Error("useApp must be used inside <AppProvider>");
   return ctx;
 }

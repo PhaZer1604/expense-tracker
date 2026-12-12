@@ -5,7 +5,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { Divider, Field } from '@/components/controls';
 import { errorMessage, useConfirm, useNotify } from '@/components/feedback';
 import { EmptyState } from '@/components/finance';
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen, ScreenHeader, SectionTitle } from '@/components/screen';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -44,17 +44,17 @@ export default function Labels() {
 
   return (
     <Screen header={<ScreenHeader back title="Labels" subtitle="Tag transactions across categories" />}>
-      <GlassSurface className="flex-row items-end gap-2 p-4">
+      <Card className="flex-row items-end gap-2 p-4">
         <View className="flex-1">
           <Field label="New label" value={name} onChangeText={setName} placeholder="e.g. Vacation 2026" onSubmitEditing={add} returnKeyType="done" maxLength={24} />
         </View>
         <Button className="rounded-2xl h-12" onPress={add} isDisabled={!name.trim()}>
           <ButtonText>Add</ButtonText>
         </Button>
-      </GlassSurface>
+      </Card>
 
       <SectionTitle>Your labels</SectionTitle>
-      <GlassSurface>
+      <Card>
         {labels.data?.length ? (
           labels.data.map((l, i) => (
             <View key={l.id}>
@@ -69,7 +69,7 @@ export default function Labels() {
         ) : (
           <EmptyState title="No labels" />
         )}
-      </GlassSurface>
+      </Card>
       {dialog}
     </Screen>
   );
@@ -118,10 +118,10 @@ function EditRow({ label, onDone }: { label: LabelWithCount; onDone: () => void 
         onSubmitEditing={save}
         maxLength={24}
         accessibilityLabel="Label name"
-        style={{ color: palette.foreground, flex: 1, fontSize: 16, paddingVertical: 8 }}
+        style={{ color: palette.foreground, fontFamily: palette.font, flex: 1, fontSize: 16, paddingVertical: 8 }}
       />
       <Pressable accessibilityRole="button" accessibilityLabel="Save" onPress={save} className="p-2">
-        <Check size={20} color={palette.primaryText} />
+        <Check size={20} color={palette.primary} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onDone} className="p-2">
         <X size={20} color={palette.muted} />

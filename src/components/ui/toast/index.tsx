@@ -6,6 +6,8 @@ import { styled } from 'nativewind';
 import React from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import Animated, { SlideInUp } from 'react-native-reanimated';
+
+import { useApp } from '@/providers/app-provider';
 const useToast = createToastHook(View);
 const SCOPE = 'TOAST';
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -194,6 +196,7 @@ const ToastTitle = React.forwardRef<
 >(function ToastTitle({ className, size = 'md', children, ...props }, ref) {
   const { variant: parentVariant, action: parentAction } =
     useStyleContext(SCOPE);
+  const { palette } = useApp();
   React.useEffect(() => {
     // Issue from react-native side
     // Hack for now, will fix this later
@@ -203,6 +206,7 @@ const ToastTitle = React.forwardRef<
   return (
     <Text
       {...props}
+      style={[{ fontFamily: palette.font }, props.style]}
       ref={ref}
       aria-live="assertive"
       aria-atomic="true"
@@ -230,10 +234,12 @@ const ToastDescription = React.forwardRef<
   IToastDescriptionProps
 >(function ToastDescription({ className, size = 'md', ...props }, ref) {
   const { variant: parentVariant } = useStyleContext(SCOPE);
+  const { palette } = useApp();
   return (
     <Text
       ref={ref}
       {...props}
+      style={[{ fontFamily: palette.font }, props.style]}
       className={toastDescriptionStyle({
         size,
         class: className,

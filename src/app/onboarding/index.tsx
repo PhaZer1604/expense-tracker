@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChartPie, ShieldCheck, Wallet } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen } from '@/components/screen';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
@@ -33,11 +33,11 @@ export default function Welcome() {
         <Text className="text-muted-foreground text-center text-base">Your money, clearly.</Text>
       </View>
 
-      <GlassSurface className="gap-5 p-5">
+      <Card className="gap-5 p-5">
         {points.map(({ Icon, title, body }) => (
           <View key={title} className="flex-row gap-4">
             <View className="h-11 w-11 items-center justify-center rounded-2xl bg-primary/20">
-              <Icon size={22} color={palette.primaryText} />
+              <Icon size={22} color={palette.primary} />
             </View>
             <View className="flex-1">
               <Text className="text-foreground font-semibold text-base">{title}</Text>
@@ -45,7 +45,7 @@ export default function Welcome() {
             </View>
           </View>
         ))}
-      </GlassSurface>
+      </Card>
 
       <Text className="text-muted-foreground text-xs text-center px-4">
         By continuing you agree that EXP stores your financial records locally on this device. You can export or erase them at any time

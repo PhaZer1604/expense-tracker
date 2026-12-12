@@ -87,7 +87,7 @@ The primary key is (`transaction_id`, `label_id`). Deleting a label removes it f
 | --- | --- |
 | `currency` | ISO 4217 code, for example `INR` |
 | `onboarding_complete` | `'1'` once onboarding is finished |
-| `theme` | JSON `{ "mode": "dark" \| "light" \| "system", "accent": "blue" \| "violet" \| "ocean" \| "emerald" \| "sunset" \| "rose", "glass": true }` |
+| `theme` | JSON `{ "accent": "blue" \| "violet" \| "ocean" \| "emerald" \| "sunset" \| "rose", "base": "midnight" \| "graphite" \| "black" \| "cloud" \| "paper" \| "white", "font": "system" \| "public-sans" \| "roboto" \| "oxanium" }`. Older saves with `mode` map to `cloud` (light) or `midnight`. |
 
 ## Derived balances
 

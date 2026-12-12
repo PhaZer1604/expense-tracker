@@ -20,7 +20,7 @@ The gating is done in `src/app/_layout.tsx` with `Stack.Protected` guards. On we
 | `onboarding/index` | Welcome screen and privacy notice | Native |
 | `onboarding/currency` | Pick a currency | Native |
 | `onboarding/balances` | Cash balance, default Bank (name, icon, balance), optional credit cards | Native |
-| `(tabs)/index` | **Home**: net worth, accounts grouped by type, recent transactions, add (FAB) | Native |
+| `(tabs)/index` | **Home**: net worth, horizontal accounts carousel with balances, recent transactions, add (FAB) | Native |
 | `(tabs)/transactions` | **Transactions**: grouped by day, filtered by month, account, type and label | Native |
 | `(tabs)/analytics` | **Analytics**: month switcher, Expense/Income toggle, donut chart with drill-down | Native |
 | `(tabs)/settings` | **Settings** hub | Native |
@@ -32,7 +32,7 @@ The gating is done in `src/app/_layout.tsx` with `Stack.Protected` guards. On we
 | `categories/index` | Manage categories and subcategories | Native |
 | `categories/[id]` | Edit or delete a category, or add a subcategory | Native |
 | `labels/index` | Manage labels | Native |
-| `settings/appearance` | Theme mode, accent and glass toggle | Native |
+| `settings/appearance` | Accent color, background base and font | Native |
 | `settings/privacy` | Privacy notice | Native |
 | `settings/currency` | Change currency (only before the first transaction) | Native |
 | `+not-found` | Redirects unknown URLs: `/login` on web, Home on native | All |
@@ -164,7 +164,7 @@ The user picks a month (◀ ▶) and Spending or Income. The summary tiles show 
 - Tapping a row, or tapping an already-highlighted slice, drills into the category's subcategories. **Back** returns.
 
 ### Appearance
-Settings → Appearance offers Mode (Dark, Light or System), Accent (6 presets, Blue by default) and Frosted glass on/off. Changes apply live and are saved to `settings.theme`.
+Settings → Appearance offers Accent color (6 presets, Blue by default), Background (Midnight, Graphite, Black, Cloud, Paper, White; the base decides dark or light) and Font (System, Public Sans, Roboto, Oxanium). The accent is the only brand color; the other fixed colors are expense red, income green, and category and label colors. Changes apply live and are saved to `settings.theme`.
 
 ### Privacy and data
 - Settings → Export data writes a CSV of all transactions and opens the share sheet.

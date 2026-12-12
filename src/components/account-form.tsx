@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Field, IconGrid, Segmented } from '@/components/controls';
 import { errorMessage, useConfirm, useNotify } from '@/components/feedback';
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen, ScreenHeader, SectionTitle } from '@/components/screen';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -94,16 +94,16 @@ export function AccountForm({ existing }: { existing?: AccountWithBalance }) {
       ) : null}
 
       {existing ? (
-        <GlassSurface className="gap-1 p-5">
+        <Card className="gap-1 p-5">
           <Text className="text-muted-foreground text-xs font-semibold uppercase tracking-widest">{isCredit ? 'Currently owed' : 'Current balance'}</Text>
           <Text className="text-foreground text-3xl font-bold">{formatMoney(existing.balance, currency)}</Text>
           <Text className="text-muted-foreground text-xs">
             Opening balance plus {existing.txn_count} transaction(s). Change the opening balance below to correct it.
           </Text>
-        </GlassSurface>
+        </Card>
       ) : null}
 
-      <GlassSurface className="gap-4 p-4">
+      <Card className="gap-4 p-4">
         <Field label="Name" value={name} onChangeText={setName} placeholder={isCredit ? 'e.g. Travel card' : 'e.g. Salary account'} error={errors.name} maxLength={40} />
         <Field
           label={isCredit ? 'Opening amount owed' : 'Opening balance'}
@@ -118,12 +118,12 @@ export function AccountForm({ existing }: { existing?: AccountWithBalance }) {
         {isCredit ? (
           <Field label="Credit limit (optional)" prefix={symbol} value={limit} onChangeText={setLimit} placeholder="—" keyboardType="decimal-pad" error={errors.limit} />
         ) : null}
-      </GlassSurface>
+      </Card>
 
       <SectionTitle>Icon</SectionTitle>
-      <GlassSurface className="p-4">
+      <Card className="p-4">
         <IconGrid icons={ACCOUNT_ICON_KEYS} value={icon} onChange={setIcon} />
-      </GlassSurface>
+      </Card>
 
       <Button size="lg" className="rounded-2xl mt-2" onPress={save} isDisabled={saving}>
         <ButtonText>{saving ? 'Saving…' : existing ? 'Save changes' : 'Add account'}</ButtonText>

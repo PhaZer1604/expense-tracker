@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Divider, IconBadge, ListRow, Segmented } from '@/components/controls';
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen, ScreenHeader } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { listCategoryTree } from '@/db/repos/categories';
@@ -46,7 +46,7 @@ export default function Categories() {
         ]}
       />
       {(tree.data ?? []).map((root) => (
-        <GlassSurface key={root.id}>
+        <Card key={root.id}>
           <ListRow
             title={root.name}
             subtitle={root.is_default ? 'Default' : 'Custom'}
@@ -64,7 +64,7 @@ export default function Categories() {
               </Pressable>
             </View>
           ))}
-        </GlassSurface>
+        </Card>
       ))}
     </Screen>
   );
