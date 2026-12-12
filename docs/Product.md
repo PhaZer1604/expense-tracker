@@ -48,8 +48,9 @@ EXP is a personal expense tracker for Android, iOS and web, built with React Nat
 - Transfers are excluded from the charts.
 
 ### Appearance
-- **Dark theme by default**, on a plain background color, with a **frosted-glass** tab bar.
-- Settings → Appearance: mode (Dark / Light / System), accent color preset (Blue `#007AFF` by default, Violet, Ocean, Emerald, Sunset, Rose) and a frosted-glass on/off toggle.
+- **Dark theme by default**, on a plain background color, with solid card surfaces (no glass or blur).
+- Settings → Appearance: accent color (Blue `#007AFF` by default, Violet, Ocean, Emerald, Sunset, Rose), background base (Midnight by default, Graphite, Black, Cloud, Paper, White; the base sets dark or light) and font (System, Public Sans, Roboto, Oxanium).
+- The accent is the only brand color. Other fixed colors: expense red, income green, and category and label colors.
 - The theme is stored locally in phase 1 and moves to the user account in phase 2.
 
 ### Currency
@@ -81,7 +82,6 @@ These are privacy-by-design measures. They are not a certification of legal comp
 | UI | gluestack-ui v5 (alpha) on NativeWind v5 / Tailwind CSS v4; icons from `lucide-react-native` |
 | Local storage | `expo-sqlite` (raw SQL, typed repositories in `src/db/repos`) |
 | Charts | Custom donut chart on `react-native-svg`. The palette is validated for colour-blind separation and contrast (`src/theme/chart-colors.ts`). |
-| Glass effect | `expo-glass-effect` (iOS Liquid Glass) and `expo-blur`, on the tab bar |
 | Online (phase 2) | Supabase (auth and database) |
 
 ## Key decisions
@@ -107,7 +107,7 @@ These are privacy-by-design measures. They are not a certification of legal comp
 ```
 src/
   app/            routes (Expo Router), only screens and layouts
-  components/     glass, screen, controls, finance rows, forms, charts
+  components/     surface (Card, Backdrop), screen, controls, finance rows, forms, charts
   components/ui/  gluestack-ui components the app uses (text, heading, button, switch, alert-dialog, toast, provider)
   db/             client (+ .web stub), migrations, events, types, repos/
   hooks/          useQuery

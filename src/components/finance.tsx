@@ -32,7 +32,7 @@ export function AccountRow({
       onPress={onPress}
       className="flex-row items-center gap-3 px-4 py-3.5 active:bg-foreground/5"
     >
-      <IconBadge icon={account.icon} color={palette.primaryText} />
+      <IconBadge icon={account.icon} color={palette.primary} />
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
           <Text className="text-foreground text-base" numberOfLines={1}>
@@ -112,7 +112,7 @@ export function TransactionRow({
       ) : (
         <IconBadge
           icon={txn.category_icon}
-          color={txn.category_color ?? palette.primaryText}
+          color={txn.category_color ?? palette.primary}
         />
       )}
       <View className="flex-1 gap-0.5">

@@ -124,9 +124,11 @@ export function TransactionForm({ existing }: Props) {
 
   const typeInfo = TYPES.find((t) => t.value === type) ?? TYPES[0];
   const toneOf = (t: TransactionType) =>
-    t === "income" ? palette.success : palette.primaryText;
+    t === "income" ? palette.success : palette.primary;
   const tone = toneOf(type);
   const accent = type === "income" ? palette.success : palette.primary;
+  // White reads on the green; the accent brings its own contrast color.
+  const onAccent = type === "income" ? "#fff" : palette.primaryForeground;
 
   // Any operator, even a trailing one, starts sum mode so the animation fires on the key press.
   const isSum = /[+−×÷]/.test(amount);
@@ -704,7 +706,7 @@ export function TransactionForm({ existing }: Props) {
                 >
                   <View
                     style={{
-                      backgroundColor: on ? "#fff" : withAlpha(r.color, 0.18),
+                      backgroundColor: on ? onAccent : withAlpha(r.color, 0.18),
                     }}
                     className="h-6 w-6 items-center justify-center rounded-full"
                   >
@@ -717,7 +719,7 @@ export function TransactionForm({ existing }: Props) {
                   </View>
                   <Text
                     className="text-sm font-semibold"
-                    style={{ color: on ? "#fff" : palette.foreground }}
+                    style={{ color: on ? onAccent : palette.foreground }}
                   >
                     {r.name}
                   </Text>
@@ -802,6 +804,7 @@ export function TransactionForm({ existing }: Props) {
             style={{
               flex: 1,
               color: palette.foreground,
+              fontFamily: palette.font,
               fontSize: 14,
               paddingVertical: 0,
             }}

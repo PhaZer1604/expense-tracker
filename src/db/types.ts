@@ -1,6 +1,6 @@
-export type AccountType = 'cash' | 'bank' | 'credit';
-export type TransactionType = 'expense' | 'income' | 'transfer';
-export type CategoryKind = 'expense' | 'income';
+export type AccountType = "cash" | "bank" | "credit";
+export type TransactionType = "expense" | "income" | "transfer";
+export type CategoryKind = "expense" | "income";
 
 export interface Account {
   id: string;
@@ -64,7 +64,7 @@ export interface TransactionView extends Transaction {
   category_icon: string | null;
   category_color: string | null;
   parent_category_name: string | null;
-  labels: Pick<Label, 'id' | 'name' | 'color'>[];
+  labels: Pick<Label, "id" | "name" | "color">[];
 }
 
 export interface TransactionInput {
@@ -78,12 +78,30 @@ export interface TransactionInput {
   label_ids: string[];
 }
 
-export type ThemeMode = 'dark' | 'light' | 'system';
-export type AccentId = 'blue' | 'violet' | 'ocean' | 'emerald' | 'sunset' | 'rose';
+export type AccentId =
+  | "blue"
+  | "violet"
+  | "ocean"
+  | "emerald"
+  | "sunset"
+  | "rose";
+export type BaseId =
+  | "midnight"
+  | "graphite"
+  | "black"
+  | "cloud"
+  | "paper"
+  | "white";
+export type FontId = "system" | "public-sans" | "roboto" | "oxanium";
 
 export interface ThemeSettings {
-  mode: ThemeMode;
   accent: AccentId;
+  base: BaseId;
+  font: FontId;
 }
 
-export const DEFAULT_THEME: ThemeSettings = { mode: 'dark', accent: 'blue' };
+export const DEFAULT_THEME: ThemeSettings = {
+  accent: "blue",
+  base: "midnight",
+  font: "system",
+};

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen, ScreenHeader } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 
@@ -31,10 +31,10 @@ export default function Privacy() {
   return (
     <Screen header={<ScreenHeader back title="Privacy" />}>
       {SECTIONS.map((s) => (
-        <GlassSurface key={s.title} className="gap-1.5 p-4">
+        <Card key={s.title} className="gap-1.5 p-4">
           <Text className="text-foreground font-semibold text-base">{s.title}</Text>
           <Text className="text-muted-foreground text-sm leading-5">{s.body}</Text>
-        </GlassSurface>
+        </Card>
       ))}
       <View className="h-2" />
     </Screen>

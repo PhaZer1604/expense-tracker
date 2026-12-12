@@ -8,7 +8,7 @@ import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
 import { useApp } from '@/providers/app-provider';
 
-import { Backdrop } from './glass';
+import { Backdrop } from './surface';
 
 export function useTabBarSpace() {
   const insets = useSafeAreaInsets();

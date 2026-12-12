@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Divider, ListRow } from '@/components/controls';
-import { GlassSurface } from '@/components/glass';
+import { Card } from '@/components/surface';
 import { Screen, ScreenHeader } from '@/components/screen';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -30,7 +30,7 @@ export default function CurrencyStep() {
         </View>
       }
     >
-      <GlassSurface>
+      <Card>
         {CURRENCIES.map((c, i) => (
           <View key={c.code}>
             {i > 0 ? <Divider /> : null}
@@ -43,11 +43,11 @@ export default function CurrencyStep() {
                   <Text className="text-foreground font-semibold">{currencySymbol(c.code)}</Text>
                 </View>
               }
-              right={c.code === currency ? <Check size={20} color={palette.primaryText} /> : null}
+              right={c.code === currency ? <Check size={20} color={palette.primary} /> : null}
             />
           </View>
         ))}
-      </GlassSurface>
+      </Card>
     </Screen>
   );
 }
