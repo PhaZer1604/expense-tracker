@@ -110,7 +110,7 @@ export function AccountCard({ account }: { account: AccountWithBalance }) {
       <Card className="flex-1 justify-between gap-5 p-4" style={{ flex: 1 }}>
         <View className="flex-row items-start justify-between">
           <IconBadge icon={account.icon} color={palette.primary} size={36} />
-          <View className="rounded-full bg-foreground/5 px-2 py-0.5">
+          <View className="rounded-full px-2 py-0.5">
             <Text className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
               {TYPE_LABEL[account.type]}
             </Text>
@@ -131,7 +131,10 @@ export function AccountCard({ account }: { account: AccountWithBalance }) {
           {isCredit ? (
             <View className="mt-1.5 gap-1.5">
               <CreditUsageBar account={account} />
-              <Text className="text-muted-foreground text-[11px]" numberOfLines={1}>
+              <Text
+                className="text-muted-foreground text-[11px]"
+                numberOfLines={1}
+              >
                 {limit > 0
                   ? `${formatMoney(Math.max(0, limit - account.balance), currency)} available`
                   : "Amount owed"}
