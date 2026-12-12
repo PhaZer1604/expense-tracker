@@ -10,7 +10,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Heading } from '@/components/ui/heading';
 import { useApp } from '@/providers/app-provider';
 
-const HEIGHT_RATIO = 0.75;
+/** Tallest the panel gets; shorter content makes it shorter. */
+const HEIGHT_RATIO = 0.78;
 const CLOSE_DISTANCE = 120;
 const CLOSE_VELOCITY = 0.8;
 
@@ -30,6 +31,8 @@ interface BottomPanelProps {
   ref?: Ref<BottomPanelHandle>;
   title: string;
   right?: ReactNode;
+  /** Replaces the centred title and right slot, e.g. with tabs. */
+  header?: ReactNode;
   footer?: ReactNode;
   onRequestClose?: () => void;
   children: ReactNode;
@@ -40,7 +43,7 @@ function leaveRoute() {
   else router.replace('/');
 }
 
-export function BottomPanel({ ref, title, right, footer, onRequestClose, children }: BottomPanelProps) {
+export function BottomPanel({ ref, title, right, header, footer, onRequestClose, children }: BottomPanelProps) {
   const { palette } = useApp();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -161,30 +164,34 @@ export function BottomPanel({ ref, title, right, footer, onRequestClose, childre
             onResponderRelease={(e) => dragEnd(e.nativeEvent.pageY)}
             onResponderTerminate={() => drag.set(withTiming(0, { duration: 180 }))}
           >
-            <View className="mt-2.5 h-1 w-10 self-center rounded-full bg-foreground/30" />
-            <View className="flex-row items-center px-5 pb-3 pt-2.5">
+            <View className="mt-2 h-1 w-10 self-center rounded-full bg-foreground/30" />
+            <View className="flex-row items-center gap-2 px-4 pb-2 pt-2">
               <View className="w-10 items-start">
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Close"
                   hitSlop={10}
                   onPress={requestClose}
-                  className="h-10 w-10 items-center justify-center rounded-full bg-foreground/10"
+                  className="h-10 w-10 items-center justify-center rounded-xl bg-foreground/10"
                 >
-                  <X size={20} color={palette.foreground} />
+                  <X size={18} color={palette.foreground} />
                 </Pressable>
               </View>
-              <Heading size="lg" className="text-foreground flex-1 text-center">
-                {title}
-              </Heading>
-              {/* Same width as the close slot so the title stays centred. */}
-              <View className="w-10 items-end">{right}</View>
+              {header ?? (
+                <>
+                  <Heading size="lg" className="text-foreground flex-1 text-center">
+                    {title}
+                  </Heading>
+                  {/* Same width as the close slot so the title stays centred. */}
+                  <View className="w-10 items-end">{right}</View>
+                </>
+              )}
             </View>
           </View>
 
           <ScrollView
             ref={scroll}
-            style={styles.root}
+            style={styles.scroll}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -197,7 +204,7 @@ export function BottomPanel({ ref, title, right, footer, onRequestClose, childre
           </ScrollView>
 
           <Animated.View style={footerStyle}>
-            {footer ? <View className="border-t border-foreground/10 px-5 pt-3">{footer}</View> : null}
+            {footer ? <View className="px-4 pt-2">{footer}</View> : null}
           </Animated.View>
         </Animated.View>
       </OverlayProvider>
@@ -212,11 +219,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: `${HEIGHT_RATIO * 100}%`,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    maxHeight: `${HEIGHT_RATIO * 100}%`,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     borderTopWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  content: { paddingHorizontal: 20, paddingBottom: 20, gap: 16 },
+  // Sized by its content, shrinking (and scrolling) once the panel hits its max height.
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  content: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
 });
