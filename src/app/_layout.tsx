@@ -28,8 +28,8 @@ function RootNavigator() {
 
       <Stack.Protected guard={!isWeb && onboarded}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="transaction/new" options={BOTTOM_PANEL_OPTIONS} />
-        <Stack.Screen name="transaction/[id]" options={BOTTOM_PANEL_OPTIONS} />
+        <Stack.Screen name="transaction/new" options={BOTTOM_PANEL_OPTIONS} dangerouslySingular />
+        <Stack.Screen name="transaction/[id]" options={BOTTOM_PANEL_OPTIONS} dangerouslySingular />
         <Stack.Screen name="accounts/index" />
         <Stack.Screen name="accounts/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="accounts/[id]" options={{ presentation: 'modal' }} />

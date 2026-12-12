@@ -90,6 +90,47 @@ export function minorToInput(minor: number, currency: string): string {
   return `${sign}${whole}.${frac}`;
 }
 
+const OPS = '+−×÷';
+
+/** Applies one keypad key to amount text: '0'–'9', '.', 'back', or an operator (+ − × ÷). */
+export function applyAmountKey(text: string, key: string, currency: string): string {
+  if (key === 'back') return text.slice(0, -1);
+  const last = text.at(-1) ?? '';
+  if (OPS.includes(key)) {
+    if (!text) return text;
+    // A second operator, or one after a bare '.', replaces it.
+    return (OPS.includes(last) || last === '.' ? text.slice(0, -1) : text) + key;
+  }
+  const start = Math.max(...[...OPS].map((op) => text.lastIndexOf(op))) + 1;
+  const digits = currencyDigits(currency);
+  const [whole, frac] = text.slice(start).split('.');
+  const head = text.slice(0, start);
+  if (key === '.') return digits === 0 || frac !== undefined ? text : `${head}${whole || '0'}.`;
+  if (frac !== undefined) return frac.length < digits ? text + key : text;
+  if (whole.length >= 12) return text; // keeps minor units well inside a safe integer
+  return whole === '0' ? head + key : text + key;
+}
+
+/** Evaluates keypad text ("12.5+3×2") into integer minor units, × and ÷ before + and −. Null when there is no finite result. */
+export function evaluateAmount(text: string, currency: string): number | null {
+  const tokens = text.replace(/[+−×÷]$/, '').split(/([+−×÷])/);
+  let sum = 0;
+  let sign = 1;
+  let term = Number(tokens[0]);
+  for (let i = 1; i < tokens.length; i += 2) {
+    const n = Number(tokens[i + 1]);
+    if (tokens[i] === '×') term *= n;
+    else if (tokens[i] === '÷') term /= n;
+    else {
+      sum += sign * term;
+      sign = tokens[i] === '+' ? 1 : -1;
+      term = n;
+    }
+  }
+  const value = Math.round((sum + sign * term) * 10 ** currencyDigits(currency));
+  return Number.isSafeInteger(value) ? value : null;
+}
+
 export function currencySymbol(currency: string): string {
   try {
     const part = new Intl.NumberFormat(undefined, { style: 'currency', currency })

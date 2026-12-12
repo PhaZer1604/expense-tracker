@@ -54,18 +54,21 @@ export function Chip({
   muted?: boolean;
 }) {
   const { palette } = useApp();
+  // Selected category chips (icon + colour) fill with that colour.
+  const fill = selected && icon && color ? color : undefined;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
+      style={fill ? { backgroundColor: fill, borderColor: fill } : undefined}
       className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${
         selected ? 'border-primary bg-primary/20' : 'border-foreground/10 bg-foreground/5'
       } ${muted ? 'opacity-60' : ''}`}
     >
-      {icon ? <AppIcon name={icon} size={15} color={selected ? palette.primaryText : color ?? palette.foreground} /> : null}
+      {icon ? <AppIcon name={icon} size={15} color={fill ? '#fff' : selected ? palette.primaryText : color ?? palette.foreground} /> : null}
       {!icon && color ? <View style={{ backgroundColor: color }} className="h-2.5 w-2.5 rounded-full" /> : null}
-      <Text className={`text-sm ${selected ? 'text-primary-text font-semibold' : 'text-foreground'}`}>{label}</Text>
+      <Text className={`text-sm ${fill ? 'text-white font-semibold' : selected ? 'text-primary-text font-semibold' : 'text-foreground'}`}>{label}</Text>
       {selected && !icon && !color ? <Check size={14} color={palette.primaryText} /> : null}
     </Pressable>
   );
