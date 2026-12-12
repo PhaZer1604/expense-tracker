@@ -38,7 +38,7 @@ Legend: `[x]` done · `[ ]` pending · `[~]` in progress
 - [x] Onboarding: welcome, currency, balances (Cash, default Bank, optional credit cards)
 
 ### 6. Transactions
-- [x] Home tab: net worth, accounts by type, this month's income and spending, recent activity, FAB
+- [x] Home tab: net worth, accounts carousel, this month's income and spending, recent activity, FAB
 - [x] Transaction form: add, edit, delete, transfer, category and subcategory, labels (including creating one inline), date, note. Opens in a 75% bottom panel.
 - [x] Activity tab: grouped by day, filtered by month, type, account and label
 

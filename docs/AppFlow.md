@@ -20,7 +20,7 @@ The gating is done in `src/app/_layout.tsx` with `Stack.Protected` guards. On we
 | `onboarding/index` | Welcome screen and privacy notice | Native |
 | `onboarding/currency` | Pick a currency | Native |
 | `onboarding/balances` | Cash balance, default Bank (name, icon, balance), optional credit cards | Native |
-| `(tabs)/index` | **Home**: net worth, accounts grouped by type, recent transactions, add (FAB) | Native |
+| `(tabs)/index` | **Home**: net worth, horizontal accounts carousel with balances, recent transactions, add (FAB) | Native |
 | `(tabs)/transactions` | **Transactions**: grouped by day, filtered by month, account, type and label | Native |
 | `(tabs)/analytics` | **Analytics**: month switcher, Expense/Income toggle, donut chart with drill-down | Native |
 | `(tabs)/settings` | **Settings** hub | Native |

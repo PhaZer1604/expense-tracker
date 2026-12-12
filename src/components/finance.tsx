@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/money";
 import { useApp } from "@/providers/app-provider";
 
 import { IconBadge } from "./controls";
+import { Card } from "./surface";
 
 export function AccountRow({
   account,
@@ -20,10 +21,6 @@ export function AccountRow({
   const { currency, palette } = useApp();
   const isCredit = account.type === "credit";
   const limit = account.credit_limit ?? 0;
-  const used =
-    isCredit && limit > 0
-      ? Math.min(1, Math.max(0, account.balance / limit))
-      : null;
 
   return (
     <Pressable
@@ -42,18 +39,7 @@ export function AccountRow({
             <Text className="text-muted-foreground text-xs">· archived</Text>
           ) : null}
         </View>
-        {used != null ? (
-          <View className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
-            <View
-              style={{
-                width: `${used * 100}%`,
-                backgroundColor:
-                  used > 0.8 ? palette.destructive : palette.primary,
-              }}
-              className="h-full rounded-full"
-            />
-          </View>
-        ) : null}
+        <CreditUsageBar account={account} />
         {isCredit ? (
           <Text className="text-muted-foreground text-xs">
             {limit > 0
@@ -76,6 +62,85 @@ export function AccountRow({
         {formatMoney(account.balance, currency)}
       </Text>
     </Pressable>
+  );
+}
+
+function CreditUsageBar({ account }: { account: AccountWithBalance }) {
+  const { palette } = useApp();
+  const limit = account.credit_limit ?? 0;
+  if (account.type !== "credit" || limit <= 0) return null;
+  const used = Math.min(1, Math.max(0, account.balance / limit));
+  return (
+    <View className="h-1.5 rounded-full bg-foreground/10 overflow-hidden">
+      <View
+        style={{
+          width: `${used * 100}%`,
+          backgroundColor: used > 0.8 ? palette.destructive : palette.primary,
+        }}
+        className="h-full rounded-full"
+      />
+    </View>
+  );
+}
+
+const TYPE_LABEL: Record<AccountWithBalance["type"], string> = {
+  cash: "Cash",
+  bank: "Bank",
+  credit: "Credit card",
+};
+
+/** Width of a carousel tile; the carousel snaps by this plus its gap. */
+export const ACCOUNT_CARD_WIDTH = 164;
+
+/** Account tile for the horizontal carousel on Overview. */
+export function AccountCard({ account }: { account: AccountWithBalance }) {
+  const { currency, palette } = useApp();
+  const isCredit = account.type === "credit";
+  const limit = account.credit_limit ?? 0;
+  // Only an overdrawn account turns red; a card's amount owed stays neutral.
+  const negative = !isCredit && account.balance < 0;
+  const balance = formatMoney(account.balance, currency);
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${account.name}, ${TYPE_LABEL[account.type]}, ${isCredit ? "owed" : "balance"} ${balance}`}
+      style={{ width: ACCOUNT_CARD_WIDTH }}
+    >
+      <Card className="flex-1 justify-between gap-5 p-4" style={{ flex: 1 }}>
+        <View className="flex-row items-start justify-between">
+          <IconBadge icon={account.icon} color={palette.primary} size={36} />
+          <View className="rounded-full bg-foreground/5 px-2 py-0.5">
+            <Text className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider">
+              {TYPE_LABEL[account.type]}
+            </Text>
+          </View>
+        </View>
+        <View className="gap-1">
+          <Text className="text-muted-foreground text-xs" numberOfLines={1}>
+            {account.name}
+          </Text>
+          <Text
+            className={`text-2xl font-bold ${negative ? "text-destructive" : "text-foreground"}`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
+            {balance}
+          </Text>
+          {isCredit ? (
+            <View className="mt-1.5 gap-1.5">
+              <CreditUsageBar account={account} />
+              <Text className="text-muted-foreground text-[11px]" numberOfLines={1}>
+                {limit > 0
+                  ? `${formatMoney(Math.max(0, limit - account.balance), currency)} available`
+                  : "Amount owed"}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      </Card>
+    </View>
   );
 }
 

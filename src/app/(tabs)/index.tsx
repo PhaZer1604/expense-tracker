@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react-native";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { Divider } from "@/components/controls";
-import { AccountRow, EmptyState, TransactionRow } from "@/components/finance";
+import { ACCOUNT_CARD_WIDTH, AccountCard, EmptyState, TransactionRow } from "@/components/finance";
 import { Screen, SectionTitle, useTabBarSpace } from "@/components/screen";
 import { Card } from "@/components/surface";
 import { Heading } from "@/components/ui/heading";
@@ -11,17 +11,12 @@ import { Text } from "@/components/ui/text";
 import { listAccounts } from "@/db/repos/accounts";
 import { getMonthSummary } from "@/db/repos/analytics";
 import { listTransactions } from "@/db/repos/transactions";
-import type { AccountType, AccountWithBalance } from "@/db/types";
 import { useQuery } from "@/hooks/use-query";
 import { currentMonth, monthLabel, monthRange } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { useApp } from "@/providers/app-provider";
 
-const GROUPS: { type: AccountType; title: string }[] = [
-  { type: "cash", title: "Cash" },
-  { type: "bank", title: "Bank accounts" },
-  { type: "credit", title: "Credit cards" },
-];
+const CAROUSEL_GAP = 12;
 
 export default function Home() {
   const { currency, palette } = useApp();
@@ -101,11 +96,36 @@ export default function Home() {
         </View>
       </Card>
 
-      {GROUPS.map((g) => {
-        const items = list.filter((a) => a.type === g.type);
-        if (!items.length) return null;
-        return <AccountGroup key={g.type} title={g.title} items={items} />;
-      })}
+      {list.length ? (
+        <>
+          <SectionTitle
+            right={
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push("/accounts")}
+                hitSlop={8}
+              >
+                <Text className="text-primary text-sm font-semibold">Manage</Text>
+              </Pressable>
+            }
+          >
+            Accounts
+          </SectionTitle>
+          {/* Negative margin lets cards scroll to the screen edge, past the page padding. */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={ACCOUNT_CARD_WIDTH + CAROUSEL_GAP}
+            decelerationRate="fast"
+            style={{ marginHorizontal: -20 }}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: CAROUSEL_GAP }}
+          >
+            {list.map((a) => (
+              <AccountCard key={a.id} account={a} />
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
 
       <SectionTitle
         right={
@@ -144,36 +164,6 @@ export default function Home() {
         )}
       </Card>
     </Screen>
-  );
-}
-
-function AccountGroup({
-  title,
-  items,
-}: {
-  title: string;
-  items: AccountWithBalance[];
-}) {
-  return (
-    <>
-      <SectionTitle>{title}</SectionTitle>
-      <Card>
-        {items.map((a, i) => (
-          <View key={a.id}>
-            {i > 0 ? <Divider /> : null}
-            <AccountRow
-              account={a}
-              onPress={() =>
-                router.push({
-                  pathname: "/accounts/[id]",
-                  params: { id: a.id },
-                })
-              }
-            />
-          </View>
-        ))}
-      </Card>
-    </>
   );
 }
 
